@@ -1,0 +1,19 @@
+{
+    "type": "object",
+    "required": ["action", "issue"],
+    "properties": {
+        "action": {
+            "type": "string",
+            "enum": ["assigned"]
+        },
+        "issue": {
+            "type": "object",
+            "required": ["title"],
+            "properties": {
+                "title": {
+                    "type": "string"
+                }
+            }
+        }
+    }
+}

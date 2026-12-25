@@ -2,28 +2,15 @@ import Fastify from "fastify";
 import Ngrok from "ngrok"
 import { Octokit } from "@octokit/core"
 import { writeFile } from "node:fs/promises"
-import * as crypto  from "node:crypto";
+import type { Output } from "schema-once";
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 
-import { isExpectedSignature } from "./is-expected-signature.js";
-import { IssuesEvent, issuesEventSchema } from "./model/issues-event.js";
-import { WebhookHeaders, webhookHeadersSchema } from "./model/webhook-headers.js";
-import { Configuration, configurationSchema } from "./model/configuration.js";
-import { constructSchemaValidatedValue } from "./construct-schema-validated-value.js";
+import { isExpectedSignature } from "./is-expected-signature.ts";
+import { readConfiguration } from "./configuration.ts";
+import issuesEventSchema from "./schemas/issues-event.schema.json" with { type: "json" };
+import webhookHeadersSchema from "./schemas/webhook-headers.schema.json" with { type: "json" };
 
-const configuration = constructSchemaValidatedValue<Configuration>(
-    {
-        personalAccessToken: process.env["PERSONAL_ACCESS_TOKEN"],
-        owner: process.env["OWNER"],
-        repo: process.env["REPO"],
-        hookId: parseInt(process.env["HOOK_ID"] || "", 10),
-        algorithm: process.env["ALGORITHM"],
-        key: crypto.generateKeySync("hmac", { length: 512 }).export().toString("hex"),
-        port: parseInt(process.env["PORT"] || "", 10),
-        file: process.env["FILE"]
-    },
-    configurationSchema
-);
+const configuration = readConfiguration(process.env);
 
 const url = await Ngrok.connect(configuration.port)
 
@@ -46,8 +33,8 @@ await octokit.request("PATCH /repos/{owner}/{repo}/hooks/{hook_id}", {
 const fastify = Fastify({ logger: true });
 
 fastify.post<{
-    Body: IssuesEvent,
-    Headers: WebhookHeaders
+    Body: Output<typeof issuesEventSchema>,
+    Headers: Output<typeof webhookHeadersSchema>
 }>("/", {
     schema: {
         body: issuesEventSchema,

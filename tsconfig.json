@@ -1,8 +1,8 @@
 {
+    "extends": "schema-once/preset",
     "compilerOptions": {
-        "module": "ES2022",
-        "moduleResolution": "node16",
-        "strict": true,
-        "target": "ES2017"
+        "types": ["node", "schema-once/mapper"],
+        "verbatimModuleSyntax": true,
+        "erasableSyntaxOnly": true
     }
 }

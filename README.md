@@ -6,6 +6,8 @@ Use a webhook to update a file that OBS can read as text on stream.
 
 ## Getting started
 
+Use Node.js 22.18.0 or later. Run `npm ci` to install dependencies and `npm test` to check the types and run offline tests.
+
 The application presumes you have setup a [GitHub repository webhook](https://docs.github.com/en/rest/webhooks?apiVersion=2022-11-28) already. Here are the initial settings for the webhook:
 
 * Payload URL: Anything you want, this will be replaced when the ngrok tunnel is created.
@@ -24,7 +26,7 @@ The application also presumes you have a [GitHub fine-grained personal access to
     * Webhooks
       * Read and write
 
-The project uses a `.env` file to provide configuration.
+Node loads configuration from `.env` if present. Existing environment variables take precedence. Use a positive decimal integer for `HOOK_ID` and a port from 1 through 65535.
 
 Run the following commands to copy the `.env.template` file into a `.env` file you can use.
 
@@ -33,7 +35,7 @@ Ensure you update the `.env` file with the required configuration values.
 ```shell
 cp .env.template .env
 nano .env # Fill in your configuration
-env $(cat .env) npm start
+npm start
 ```
 
 ## Architecture
@@ -77,7 +79,7 @@ Schemas define the contract between services and the clients that use them over 
 
 Types define the contract between components of a system written and executed in a common language runtime.
 
-By using tools like [json-schema-to-ts](https://github.com/ThomasAribart/json-schema-to-ts) to define our contracts using schemas and compiling types from them, we can benefit from language-agnostic schema contracts that can be used as compile-time types within TypeScript.
+The JSON files in [schemas](./schemas) define the configuration, webhook headers and event body. [SchemaOnce](https://www.npmjs.com/package/schema-once) infers TypeScript types from these files and validates startup configuration before ngrok connects. Fastify validates incoming requests with the same header and body schemas.
 
 ```d2
 Service
@@ -95,5 +97,5 @@ webhook-to-obs-text
 
 GitHub -> fastify: Issue assigned event
 fastify -> fastify: Validate issue assigned event against JSON schema
-fastify -> webhook-to-obs-text: Provide request as IssuesEvent type
+fastify -> webhook-to-obs-text: Provide a typed request
 ```
