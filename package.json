@@ -2,19 +2,22 @@
     "name": "webhook-to-obs-text",
     "type": "module",
     "version": "0.0.1",
+    "engines": {
+        "node": ">=22.18.0"
+    },
     "scripts": {
-        "start": "ts-node --esm index.ts"
+        "start": "node --env-file-if-exists=.env index.ts",
+        "test": "tsc --runExternalCode && node --test test/*.test.ts"
     },
     "dependencies": {
         "@octokit/core": "4.2.4",
-        "ajv": "8.12.0",
         "fastify": "4.28.1",
         "http-status-codes": "2.2.0",
-        "ngrok": "5.0.0-beta.2"
+        "ngrok": "5.0.0-beta.2",
+        "schema-once": "0.6.0"
     },
     "devDependencies": {
-        "@types/node": "20.3.1",
-        "json-schema-to-ts": "2.9.1",
-        "ts-node": "10.9.1"
+        "@types/node": "22.19.15",
+        "typescript": "7.1.2"
     }
 }
