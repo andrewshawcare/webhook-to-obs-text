@@ -21,9 +21,9 @@ export function readConfiguration(env: NodeJS.ProcessEnv) {
         file: env.FILE
     });
 
-    if (!result.ok) {
-        const errors = result.errors.map(({ instancePath, message }) =>
-            `${instancePath || "configuration"} ${message}`
+    if (result.issues) {
+        const errors = result.issues.map(({ path, message }) =>
+            `${path?.join(".") || "configuration"} ${message}`
         );
         throw new Error(`Invalid webhook configuration: ${errors.join(", ")}`);
     }
