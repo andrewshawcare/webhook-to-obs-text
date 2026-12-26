@@ -41,6 +41,7 @@ test("rejects partial numbers, invalid ports and unsafe hook IDs", () => {
 });
 
 test("reports the offending field without including input values", () => {
+    assert.throws(() => readConfiguration({ ...env, OWNER: undefined }), /owner is required/);
     assert.throws(() => readConfiguration({ ...env, PORT: "invalid-input" }), (error: Error) => {
         assert.match(error.message, /port/);
         assert.doesNotMatch(error.message, /private-test-token|invalid-input|[0-9a-f]{128}/);
